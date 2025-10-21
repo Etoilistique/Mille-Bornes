@@ -1,0 +1,678 @@
+
+""" Projet Mille Borne """
+
+import random
+
+# ------------------------------------ ###
+
+pioche1 = [
+        200,200,200,200,
+        100,100,100,100,100,100,100,100,100,100,100,100,
+        75,75,75,75,75,75,75,75,75,75,
+        50,50,50,50,50,50,50,50,50,50,
+        25,25,25,25,25,25,25,25,25,25,
+
+        "accident","accident","accident",
+        "panne","panne","panne",
+        "crevaison","crevaison","crevaison",
+        "limite 50","limite 50","limite 50","limite 50",
+        "feu rouge","feu rouge","feu rouge","feu rouge","feu rouge",
+
+        "réparation","réparation","réparation","réparation","réparation","réparation",
+        "essence","essence","essence","essence","essence","essence",
+        "roue de secours","roue de secours","roue de secours","roue de secours","roue de secours","roue de secours",
+        "fin de limitation","fin de limitation","fin de limitation","fin de limitation","fin de limitation","fin de limitation",
+
+        "feu vert","feu vert","feu vert","feu vert","feu vert","feu vert","feu vert",
+        "feu vert","feu vert","feu vert","feu vert","feu vert","feu vert","feu vert",
+
+       ]
+
+
+
+Joueur1 = input("Nom du premier conducteur pour cette course effrénée : ")
+Joueur2 = input("Nom du deuxième conducteur pour cette course effrénée : ")
+
+
+# ------------------------------------ ###
+
+""" Création de la classe/pioche de attaques par joueurs  """
+
+random.shuffle(pioche1)
+
+
+class Pioche:
+    def __init__(self,pioche):
+        self.pioche = pioche
+
+    def Depiler(self):
+        return self.pioche.pop(0)
+
+    def estVide(self):
+        return len(self.pioche) == 0
+
+
+
+pioche = Pioche(pioche1)
+fausse = []
+
+cartesJ1 = []
+cartesJ2 = []
+
+lstAttaquesJ1 = ["feu rouge"]
+lstAttaquesJ2 = ["feu rouge"]
+
+scoreJ1 = 0
+scoreJ2 = 0
+
+lstAttaquesPP = ["accident", "panne", "crevaison", "limite 50", "feu rouge" ]
+lstparadesPP = ["réparation", "essence", "roue de secours", "fin de limitation", "feu vert"]
+
+
+
+""" Distribution Des Cartes """
+
+
+
+def distribution():
+    carte1 = 2      #nb de cartes ds main1
+    carte2 = 0
+    main1 = ["feu vert", "essence"]      #valeurs cartes main1
+    main2 = []
+    while carte1 < 7 and carte2 < 7:
+        main1 += [pioche.Depiler()]
+        carte1 += 1
+        main2 += [pioche.Depiler()]
+        carte2 += 1
+
+    return [main1, main2]
+
+
+
+""" Fonctions """
+
+def piocher(pioche, cartes):
+
+    cartePiochee = pioche.Depiler()
+    cartes += [cartePiochee]
+    print("La carte piochée est : ", cartePiochee)
+    return cartes
+
+
+
+def ActionsPossibles(pioche, cartes):
+
+    print("Voici votre jeu : ", cartes)
+    print("Actions possibles :", "\n", "1 : Vitesse", "\n", "2 : Attaque", "\n", "3 : Parade", "\n", "4 : Jeter une carte de la main", "\n", "Que voulez vous faire ?" )
+    choix = input("Je choisis : ")
+    return choix
+
+
+def Vitesse(fausse, cartes, lstAttaques, score):
+
+    if "limite 50" in lstAttaques:
+        if "limite 50" in lstAttaques and (50 in cartes or 25 in cartes):
+            print("Vous pouvez uniquement avancer de 25 ou 50 !")
+            print("Choisissez la carte dans votre main : ", "\n", "1 : Pour un 25", "\n", "2 : Pour un 50")
+            choix25_50 = input("Je choisis : ")
+
+            if choix25_50 == "1" and 25 in cartes:
+                print("Vous avancez de 25km ! Cela s'ajoute à vos kilomètres")
+                score = 25
+                cartes.remove(25)
+                fausse.append(25)
+
+            elif choix25_50 == "2" and 50 in cartes:
+                print("Vous avancez de 50km ! Cela s'ajoute à vos kilomètres")
+                score = 50
+                cartes.remove(50)
+                fausse.append(50)
+
+
+            else:
+                print("Cette action n'est pas possible")
+                return score, 0
+
+            return score, 1
+
+        else:
+            print("Vous n'avez pas de carte 25 ou 50")
+            return score, 0
+
+    elif len(lstAttaques) == 0:
+        print("Choisissez la carte dans votre main : ", "\n", "1 : Pour un 25", "\n", "2 : Pour un 50", "\n", "3 : Pour 75", "\n", "4 : Pour 100", "\n", "5 : Pour 200")
+        choixVitesse = input("Je choisis : ")
+
+        if choixVitesse == "1":
+            if 25 in cartes:
+                print("Vous avancez de 25km ! Cela s'ajoute à vos kilomètres")
+                score = 25
+                cartes.remove(25)
+                fausse.append(25)
+            else:
+                print("Vous n'avez pas cette carte")
+                return score, 0
+
+        elif choixVitesse == "2":
+            if 50 in cartes:
+                print("Vous avancez de 50km ! Cela s'ajoute à vos kilomètres")
+                score = 50
+                cartes.remove(50)
+                fausse.append(50)
+            else:
+                print("Vous n'avez pas cette carte")
+                return score, 0
+
+
+        elif choixVitesse == "3":
+            if 75 in cartes:
+                print("Vous avancez de 75km ! Cela s'ajoute à vos kilomètres")
+                score = 75
+                cartes.remove(75)
+                fausse.append(75)
+            else:
+                print("Vous n'avez pas cette carte")
+                return score, 0
+
+
+        elif choixVitesse == "4":
+            if 100 in cartes:
+                print("Vous avancez de 100km ! Cela s'ajoute à vos kilomètres")
+                score = 100
+                fausse.append(100)
+                cartes.remove(100)
+            else:
+                print("Vous n'avez pas cette carte")
+                return score, 0
+
+        elif choixVitesse == "5":
+            if 200 in cartes:
+                print("Vous avancez de 200km ! Cela s'ajoute à vos kilomètres")
+                score = 200
+                cartes.remove(200)
+                fausse.append(200)
+            else:
+                print("Vous n'avez pas cette carte")
+                return score, 0
+
+        else:
+            print("Action impossible")
+            return score, 0
+
+        return score, 1
+
+    elif len(lstAttaques) != 0:
+        print("Vous avez été attaqué, vous ne pourvez pas avancer.")
+        return score, 0
+
+    else:
+        print("Vous n'avez pas cette carte dans votre main !")
+        return score, 0
+
+
+
+
+def Attaques(fausse, cartes, lstJoueurAttaqué, Joueur):
+
+    if "accident" in cartes or "panne" in cartes or "crevaison" in cartes or "limite 50" in cartes or "feu rouge" in cartes:
+        print("Vous avez choisi de mettre un attaque à ", Joueur)
+        print("Choisissez une carte que vous avez dans votre main :", "\n", "1 : Pour accident", "\n", "2 : Pour panne", "\n", "3 : Pour crevaison", "\n", "4 : Pour limitation 50", "\n", "5 : Pour feu rouge")
+        choixAttaques = input("Je choisis : ")
+
+
+
+        if choixAttaques == "1":
+            if "accident" in cartes and "accident" not in lstJoueurAttaqué:
+                lstJoueurAttaqué += ["accident"]
+                cartes.remove("accident")
+                fausse.append("accident")
+                return 1
+            elif "accident" in lstJoueurAttaqué:
+                print("Ce joueur et déjà subit un accident, ne lui en rajoutez pas")
+                return 0
+            else:
+                print("Vous n'avez pas la carte accident dans votre main. Veuillez recommencer.")
+                return 0
+
+        if choixAttaques == "2":
+            if "panne" in cartes and "panne" not in lstJoueurAttaqué:
+                lstJoueurAttaqué += ["panne"]
+                cartes.remove("panne")
+                fausse.append("panne")
+                return 1
+            elif "panne" in lstJoueurAttaqué:
+                print("Ce joueur est déjà en panne, ne lui en rajoutez pas")
+                return 0
+            else:
+                print("Vous n'avez pas la carte panne dans votre main. Veuillez recommencer.")
+                return 0
+
+
+        if choixAttaques == "3":
+            if "crevaison" in cartes and "crevaison" not in lstJoueurAttaqué:
+                lstJoueurAttaqué += ["crevaison"]
+                cartes.remove("crevaison")
+                fausse.append("crevaison")
+                return 1
+            elif "crevaison" in lstJoueurAttaqué:
+                print("Ce joueur a déjà un pneu crevé, ne lui en rajoutez pas")
+                return 0
+            else:
+                print("Vous n'avez pas la carte crevaison dans votre main. Veuillez recommencer.")
+                return 0
+
+
+        if choixAttaques == "4":
+            if "limite 50" in cartes and "limite 50" not in lstJoueurAttaqué:
+                lstJoueurAttaqué += ["limite 50"]
+                cartes.remove("limite 50")
+                fausse.append("limite 50")
+                return 1
+            elif "limite 50" in lstJoueurAttaqué:
+                print("Ce joueur a déjà limité à 50, le pauvre, il avance déjà pas vite. Soyez sympa ! ")
+                return 0
+            else:
+                print("Vous n'avez pas la carte limite 50 dans votre main. Veuillez recommencer.")
+                return 0
+
+
+        if choixAttaques == "5":
+            if "feu rouge" in cartes and "feu rouge" not in lstJoueurAttaqué:
+                lstJoueurAttaqué += ["feu rouge"]
+                cartes.remove("feu rouge")
+                fausse.append("feu rouge")
+                return 1
+            elif "feu rouge" in lstJoueurAttaqué:
+                print("Ce joueur est déjà bloqué au feu rouge. Soyez sympa ! ")
+                return 0
+            else:
+                print("Vous n'avez pas la carte feu rouge dans votre main. Veuillez recommencer.")
+                return 0
+
+
+    else:
+        print("Vous n'avez aucunes cartes 'attaque' dans votre jeu")
+        return 0
+
+
+
+def Parade(fausse, cartes, lstAttaquesJoueurEnCours):
+
+    if len(lstAttaquesJoueurEnCours) != 0:
+
+        if "limite 50" in lstAttaquesJoueurEnCours and "accident" in lstAttaquesJoueurEnCours:
+            if "fin de limitation" in cartes and "réparation" in cartes:
+                print("Choisissez la carte dans votre main : \n 1 : fin de limitation \n 2 : réparation ")
+                choixParade = input("Je choisis :")
+
+                if choixParade == "1":
+                    lstAttaquesJoueurEnCours.remove("limite 50")
+                    cartes.remove("fin de limitation")
+                    fausse += "fin de limitation", "limite 50"
+                    return 1
+                elif choixParade == "2":
+                    lstAttaquesJoueurEnCours.remove("accident")
+                    cartes.remove("réparation")
+                    fausse += "accident", "réparation"
+                    return 1
+                else:
+                    print("Acion impossible")
+                    return 0
+
+            elif "fin de limitation" in cartes:
+                lstAttaquesJoueurEnCours.remove("limite 50")
+                cartes.remove("fin de limitation")
+                fausse += "limite 50", "fin de limitation"
+                return 1
+            elif "réparation" in cartes:
+               lstAttaquesJoueurEnCours.remove("accident")
+               cartes.remove("réparation")
+               fausse += "accident", "réparation"
+               return 1
+            else:
+               print("Vous n'avez pas les parades nécessaires à vos attaques.")
+               return 0
+
+
+
+        if "limite 50" in lstAttaquesJoueurEnCours and "panne" in lstAttaquesJoueurEnCours:
+            if "fin de limitation" in cartes and "essence" in cartes:
+                print("Choisissez la carte dans votre main : \n 1 : fin de limitation \n 2 : essence ")
+                choixParade = input("Je choisis :")
+
+                if choixParade == "1":
+                    lstAttaquesJoueurEnCours.remove("limite 50")
+                    cartes.remove("fin de limitation")
+                    fausse += "limite 50", "fin de limitation"
+                    return 1
+                elif choixParade == "2":
+                    lstAttaquesJoueurEnCours.remove("panne")
+                    cartes.remove("essence")
+                    fausse += "panne", "essence"
+                    return 1
+                else:
+                    print("Acion impossible")
+                    return 0
+
+            elif "fin de limitation" in cartes:
+               lstAttaquesJoueurEnCours.remove("limite 50")
+               cartes.remove("fin de limitation")
+               fausse += "limite 50", "fin de limitation"
+               return 1
+            elif "essence" in cartes:
+               lstAttaquesJoueurEnCours.remove("panne")
+               cartes.remove("essence")
+               fausse += "panne", "essence"
+               return 1
+            else:
+                print("Vous n'avez pas les parades nécessaires à vos attaques.")
+                return 0
+
+
+
+        if "limite 50" in lstAttaquesJoueurEnCours and "crevaison" in lstAttaquesJoueurEnCours:
+            if "fin de limitation" in cartes and "roue de secours" in cartes:
+                print("Choisissez la carte dans votre main : \n 1 : fin de limitation \n 2 : roue de secours ")
+                choixParade = input("Je choisis :")
+
+                if choixParade == "1":
+                    lstAttaquesJoueurEnCours.remove("limite 50")
+                    cartes.remove("fin de limitation")
+                    fausse += "limite 50", "fin de limitation"
+                    return 1
+                elif choixParade == "2":
+                    lstAttaquesJoueurEnCours.remove("crevaison")
+                    cartes.remove("roue de secours")
+                    fausse += "crevaison", "roue de secours"
+                    return 1
+                else:
+                    print("Action impossible")
+                    return 0
+
+            elif "fin de limitation" in cartes:
+               lstAttaquesJoueurEnCours.remove("limite 50")
+               cartes.remove("fin de limitation")
+               fausse += "limite 50", "fin de limitation"
+               return 1
+            elif "roue de secours" in cartes:
+                lstAttaquesJoueurEnCours.remove("crevaison")
+                cartes.remove("roue de secours")
+                fausse += "crevaison", "roue de secours"
+                return 1
+            else:
+               print("Vous n'avez pas les parades nécessaires à vos attaques.")
+               return 0
+
+
+
+        if "limite 50" in lstAttaquesJoueurEnCours and "feu rouge" in lstAttaquesJoueurEnCours:
+            if "fin de limitation" in cartes and "feu vert" in cartes:
+                print("Choisissez la carte dans votre main : \n 1 : fin de limitation \n 2 : feu vert")
+                choixParade = input("Je choisis :")
+
+                if choixParade == "1":
+                    lstAttaquesJoueurEnCours.remove("limite 50")
+                    cartes.remove("fin de limitation")
+                    fausse += "limite 50", "fin de limitation"
+                    return 1
+                elif choixParade == "2":
+                    lstAttaquesJoueurEnCours.remove("feu rouge")
+                    cartes.remove("feu vert")
+                    fausse += "feu rouge", "feu vert"
+                    return 1
+                else:
+                    print("Action impossible")
+                    return 0
+
+            elif "fin de limitation" in cartes:
+                lstAttaquesJoueurEnCours.remove("limite 50")
+                cartes.remove("fin de limitation")
+                fausse += "limite 50", "fin de limitation"
+                return 1
+            elif "feu vert" in cartes:
+               lstAttaquesJoueurEnCours.remove("feu rouge")
+               cartes.remove("feu vert")
+               fausse += "feu rouge", "feu vert"
+               return 1
+            else:
+               print("Vous n'avez pas les parades nécessaires à vos attaques.")
+               return 0
+
+
+
+
+
+
+        if "limite 50" in lstAttaquesJoueurEnCours:
+            if "fin de limitation" in cartes:
+               lstAttaquesJoueurEnCours.remove("limite 50")
+               cartes.remove("fin de limitation")
+               fausse += "limite 50", "fin de limitation"
+               return 1
+            else:
+               print("Vous n'avez pas les parades nécessaires à vos attaques.")
+               return 0
+
+        if "accident" in lstAttaquesJoueurEnCours:
+            if "réparation" in cartes:
+               lstAttaquesJoueurEnCours.remove("accident")
+               cartes.remove("réparation")
+               fausse += "accident", "réparation"
+               return 1
+            else:
+               print("Vous n'avez pas les parades nécessaires à vos attaques.")
+               return 0
+
+        if "panne" in lstAttaquesJoueurEnCours:
+            if "essence" in cartes:
+                lstAttaquesJoueurEnCours.remove("panne")
+                cartes.remove("essence")
+                fausse += "panne", "essence"
+                return 1
+            else:
+                print("Vous n'avez pas les parades nécessaires à vos attaques.")
+                return 0
+
+        if "crevaison" in lstAttaquesJoueurEnCours:
+            if "roue de secours" in cartes:
+               lstAttaquesJoueurEnCours.remove("crevaison")
+               cartes.remove("roue de secours")
+               fausse += "crevaison", "roue de secours"
+               return 1
+            else:
+               print("Vous n'avez pas les parades nécessaires à vos attaques.")
+               return 0
+
+        if "feu rouge" in lstAttaquesJoueurEnCours:
+            if "feu vert" in cartes:
+               lstAttaquesJoueurEnCours.remove("feu rouge")
+               cartes.remove("feu vert")
+               fausse += "feu rouge", "feu vert"
+               return 1
+            else:
+               print("Vous n'avez pas les parades nécessaires à vos attaques.")
+               return 0
+
+    else:
+        print("Vous n'avez pas été attaqué.")
+        return 0
+
+
+
+def Jeter(fausse, cartes):
+
+    print("Voici toutes les cartes de votre jeu")
+    for i in range(len(cartes)):
+        print( i, "-", cartes[i])
+
+    choixCarte = int(input("Je choisis de jeter : "))
+    if choixCarte > 7:
+        print("Action impossible")
+        return 0
+    else:
+        fausse.append(cartes[choixCarte])
+        cartes.pop(choixCarte)
+    return 1
+
+
+
+def Jouer(score1, score2, pioche, fausse):
+    tour = 0
+    cartesJ1, cartesJ2 = distribution()
+    ind = 0
+
+    print("Pour commencer à jouer, posez un feu vert !")
+
+    while scoreJ1 < 1000 and scoreJ2 < 1000:
+
+        if pioche.estVide() == True:
+            random.shuffle(fausse)
+            pioche = Pioche(fausse)
+            fausse = []
+
+
+
+        if tour == 0 :  # au tour du J1
+
+            print("C'est au tour de", Joueur1, "de jouer.")
+
+            if len(lstAttaquesJ1) != 0:
+                print("OLALA VOUS AVEZ ETE ATTAQUE ! DIANTRE ! \nVoici vos attaques: ", lstAttaquesJ1)
+
+            piocher(pioche, cartesJ1)
+            choixJ1 = ActionsPossibles(pioche, cartesJ1)
+
+
+            action_terminee = False
+
+            while not action_terminee:
+                if choixJ1 == "1":
+                    score, ind = Vitesse(fausse, cartesJ1, lstAttaquesJ1, score1)
+                    if ind == 1:
+                        score1 += score
+                        print("Votre score est maintenant de", score1, "km !", "\n")
+                        action_terminee = True
+                        if score1 >= 1000:
+                            print("Bravo", Joueur1, "!!!!", "Vous êtes arrivé(e) à destination avant votre adversaire.")
+                            return "FELICITATIONS " + Joueur1
+                    else:
+                        choixJ1 = ActionsPossibles(piocher, cartesJ1)
+
+
+
+                elif choixJ1 == "2":
+                    ind = Attaques(fausse, cartesJ1, lstAttaquesJ2, Joueur2)
+                    if ind == 1:
+                        print("Vous avez attaqué ", Joueur2, ':', lstAttaquesJ2, "\n")
+                        action_terminee = True
+
+                    else:
+                        choixJ1 = ActionsPossibles(piocher, cartesJ1)
+
+
+                elif choixJ1 == "3":
+                    ind = Parade(fausse, cartesJ1, lstAttaquesJ1)
+                    if ind == 1:
+                        print("Super, vous avez utilisé votre parade.")
+                        print("Il vous reste : ", lstAttaquesJ1, "dans votre liste attaque", "\n")
+                        action_terminee = True
+                    else:
+                        choixJ1 = ActionsPossibles(piocher, cartesJ1)
+
+                elif choixJ1 == "4":
+                    ind = Jeter(fausse, cartesJ1)
+                    if ind == 1:
+                        print("Vous avez jeté la carte dans la fausse", "\n")
+                        action_terminee = True
+                    else :
+                        choixJ1 = ActionsPossibles(piocher, cartesJ1)
+
+
+                else:
+                    print("Action impossible", "\n")
+                    choixJ1 = ActionsPossibles(piocher, cartesJ1)
+
+
+            ind = 0
+            tour = 1
+
+
+        if tour == 1:  # au tour du J2
+
+            print("C'est au tour de", Joueur2, "de jouer.")
+
+            if len(lstAttaquesJ2) != 0:
+                print("OLALA VOUS AVEZ ETE ATTAQUE ! DIANTRE ! \nVoici vos attaques: ", lstAttaquesJ2)
+
+            piocher(pioche, cartesJ2)
+            choixJ2 = ActionsPossibles(pioche, cartesJ2)
+
+
+            action_terminee = False
+
+            while not action_terminee:
+                if choixJ2 == "1":
+                    score, ind = Vitesse(fausse, cartesJ2, lstAttaquesJ2, score2)
+                    if ind == 1:
+                        score2 += score
+                        print("Votre score est maintenant de", score2, "km !", "\n")
+                        action_terminee = True
+                        if score2 >= 1000:
+                            print("Bravo", Joueur2, "!!!!", "Vous êtes arrivé(e) à destination avant votre adversaire.")
+                            return "FELICITATIONS " + Joueur2
+
+
+                    else:
+                        choixJ2 = ActionsPossibles(piocher, cartesJ2)
+
+
+
+                elif choixJ2 == "2":
+                    ind = Attaques(fausse, cartesJ2, lstAttaquesJ1, Joueur1)
+                    if ind == 1:
+                        print("Vous avez attaqué ", Joueur1, ':', lstAttaquesJ1, "\n")
+                        action_terminee = True
+
+                    else:
+                        choixJ2 = ActionsPossibles(piocher, cartesJ2)
+
+
+                elif choixJ2 == "3":
+                    ind = Parade(fausse, cartesJ2, lstAttaquesJ2)
+                    if ind == 1:
+                        print("Super, vous avez utilisé votre parade.")
+                        print("Il vous reste : ", lstAttaquesJ2, "dans votre liste attaque", "\n")
+                        action_terminee = True
+                    else:
+                        choixJ2 = ActionsPossibles(piocher, cartesJ2)
+
+                elif choixJ2 == "4":
+                    ind = Jeter(fausse, cartesJ2)
+                    if ind == 1:
+                        print("Vous avez jeté la carte dans la fausse", "\n")
+                        action_terminee = True
+                    else :
+                        choixJ2 = ActionsPossibles(piocher, cartesJ2)
+
+
+                else:
+                    print("Action impossible", "\n")
+                    choixJ2 = ActionsPossibles(piocher, cartesJ2)
+
+
+            ind = 0
+            tour = 0
+
+
+
+
+print(Jouer(scoreJ1, scoreJ2, pioche, fausse))
+
+
+
+
+
+
+
+
+
